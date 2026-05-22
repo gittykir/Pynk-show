@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pynk Bite — TikTok Slideshow</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #1a1a1a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 100vh;
+  padding: 24px 16px 40px;
+  font-family: 'DM Sans', sans-serif;
+  gap: 16px;
+}
+
+/* PHONE FRAME */
+.phone-frame {
+  width: 360px;
+  height: 640px;
+  border-radius: 36px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(255,255,255,0.08);
+  background: #EDE0D0;
+  flex-shrink: 0;
+}
+
+/* SLIDE BASE */
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.08s ease;
+  overflow: hidden;
+}
+.slide.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+.slide.entering { animation: slideIn 0.55s cubic-bezier(0.22,1,0.36,1) forwards; }
+.slide.exiting  { animation: slideOut 0.45s cubic-bezier(0.55,0,1,0.45) forwards; }
+
+@keyframes slideIn  { from { opacity:0; transform: translateY(40px) scale(0.97); } to { opacity:1; transform: none; } }
+@keyframes slideOut { from { opacity:1; transform: none; } to { opacity:0; transform: translateY(-30px) scale(0.97); } }
+
+/* PROGRESS BAR */
+.progress-bar {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  gap: 4px;
+  z-index: 50;
+}
+.prog-seg {
+  height: 3px;
+  border-radius: 2px;
+  flex: 1;
+  background: rgba(255,255,255,0.3);
+  overflow: hidden;
+}
+.prog-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: white;
+  width: 0%;
+  transition: width 0.05s linear;
+}
+.prog-seg.done .prog-fill { width: 100%; }
+.prog-seg.active .prog-fill { animation: progAnim var(--dur,4s) linear forwards; }
+@keyframes progAnim { from { width:0%; } to { width:100%; } }
+
+/* ===================== SLIDE 1 — HERO ===================== */
+.s1 { background: #EDE0D0; }
+.s1-noise {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(ellipse 200px 200px at 80% 20%, rgba(212,83,126,0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 150px 150px at 10% 80%, rgba(212,83,126,0.1) 0%, transparent 60%);
+}
+.s1-dots {
+  position: absolute; top: 60px; right: 30px;
+  width: 120px; height: 120px;
+  background-image: radial-gradient(circle, rgba(212,83,126,0.25) 1.5px, transparent 1.5px);
+  background-size: 14px 14px;
+  border-radius: 50%;
+}
+.s1-content { position: relative; z-index: 2; text-align: center; padding: 0 32px; }
+.s1-eyebrow {
+  font-size: 11px; font-weight: 500; letter-spacing: 0.2em;
+  text-transform: uppercase; color: #D4537E;
+  margin-bottom: 16px;
+  animation: fadeUp 0.6s 0.2s both;
+}
+.s1-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 62px; font-weight: 900;
+  line-height: 0.95; color: #2C2A28;
+  letter-spacing: -0.03em;
+  margin-bottom: 16px;
+  animation: fadeUp 0.6s 0.35s both;
+}
+.s1-title em { font-style: italic; color: #D4537E; display: block; }
+.s1-sub {
+  font-size: 14px; color: #7A7168; font-weight: 300;
+  line-height: 1.6; margin-bottom: 28px;
+  animation: fadeUp 0.6s 0.5s both;
+}
+.s1-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: #2C2A28; color: white;
+  font-size: 12px; font-weight: 500; letter-spacing: 0.04em;
+  padding: 10px 20px; border-radius: 2rem;
+  animation: fadeUp 0.6s 0.65s both;
+}
+.s1-pill span { color: #D4537E; }
+.s1-handle {
+  position: absolute; bottom: 32px; left: 0; right: 0;
+  text-align: center;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.12em;
+  text-transform: uppercase; color: rgba(44,42,40,0.4);
+  animation: fadeUp 0.6s 0.8s both;
+}
+
+/* ===================== SLIDE 2 — OPEN TABLE ===================== */
+.s2 { background: #2C2A28; }
+.s2-accent {
+  position: absolute; top: 0; left: 0; right: 0; height: 240px;
+  background: linear-gradient(160deg, #D4537E 0%, #72243E 100%);
+  clip-path: ellipse(110% 100% at 50% 0%);
+}
+.s2-content { position: relative; z-index: 2; padding: 0 28px; width: 100%; text-align: center; }
+.s2-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.25em;
+  text-transform: uppercase; color: rgba(255,255,255,0.6);
+  margin-bottom: 8px;
+  animation: fadeUp 0.5s 0.1s both;
+}
+.s2-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: 38px; font-weight: 900; color: white;
+  letter-spacing: -0.02em; margin-bottom: 32px;
+  animation: fadeUp 0.5s 0.2s both;
+}
+.s2-cards { display: flex; flex-direction: column; gap: 10px; }
+.s2-card {
+  background: rgba(255,255,255,0.06);
+  border: 0.5px solid rgba(255,255,255,0.12);
+  border-radius: 14px; padding: 14px 18px;
+  display: flex; align-items: center; gap: 14px;
+  text-align: left;
+}
+.s2-card-icon {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: rgba(212,83,126,0.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.s2-card-title { font-size: 13px; font-weight: 500; color: white; margin-bottom: 2px; }
+.s2-card-sub { font-size: 11px; color: rgba(255,255,255,0.5); font-weight: 300; }
+.s2-card:nth-child(1) { animation: fadeUp 0.5s 0.3s both; }
+.s2-card:nth-child(2) { animation: fadeUp 0.5s 0.4s both; }
+.s2-card:nth-child(3) { animation: fadeUp 0.5s 0.5s both; }
+.s2-card:nth-child(4) { animation: fadeUp 0.5s 0.6s both; }
+
+/* ===================== SLIDE 3 — COMBOS ===================== */
+.s3 { background: #F2EBE0; }
+.s3-top {
+  position: absolute; top: 0; left: 0; right: 0;
+  padding: 56px 28px 20px;
+  text-align: center;
+}
+.s3-kicker {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.2em;
+  text-transform: uppercase; color: #D4537E; margin-bottom: 6px;
+  animation: fadeUp 0.5s 0.1s both;
+}
+.s3-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 34px; font-weight: 900; color: #2C2A28;
+  letter-spacing: -0.02em;
+  animation: fadeUp 0.5s 0.2s both;
+}
+.s3-subtitle {
+  font-size: 12px; color: #7A7168; font-weight: 300; margin-top: 4px;
+  animation: fadeUp 0.5s 0.25s both;
+}
+.s3-grid {
+  position: absolute; top: 168px; left: 16px; right: 16px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+}
+.s3-item {
+  background: white;
+  border: 0.5px solid rgba(180,140,110,0.25);
+  border-radius: 14px; padding: 14px;
+  position: relative; overflow: hidden;
+}
+.s3-item::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: #D4537E; border-radius: 14px 14px 0 0;
+}
+.s3-item-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 11px; font-weight: 700; color: #D4537E;
+  letter-spacing: 0.05em; margin-bottom: 6px;
+}
+.s3-item-dishes { font-size: 11px; color: #2C2A28; line-height: 1.5; margin-bottom: 8px; }
+.s3-item-price {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px; font-weight: 700; color: #2C2A28;
+}
+.s3-item-price span { font-size: 10px; font-family: 'DM Sans', sans-serif; color: #7A7168; font-weight: 400; }
+.s3-item:nth-child(1) { animation: fadeUp 0.5s 0.3s both; }
+.s3-item:nth-child(2) { animation: fadeUp 0.5s 0.4s both; }
+.s3-item:nth-child(3) { animation: fadeUp 0.5s 0.5s both; }
+.s3-item:nth-child(4) { animation: fadeUp 0.5s 0.6s both; }
+.s3-more {
+  position: absolute; bottom: 28px; left: 0; right: 0;
+  text-align: center;
+  font-size: 11px; color: #7A7168; font-weight: 400;
+  animation: fadeUp 0.5s 0.7s both;
+}
+.s3-more strong { color: #D4537E; font-weight: 600; }
+
+/* ===================== SLIDE 4 — BUFFET ===================== */
+.s4 { background: #2C2A28; padding-top: 0; }
+.s4-header {
+  width: 100%; padding: 52px 28px 22px;
+  background: #EDE0D0;
+  clip-path: ellipse(120% 100% at 50% 0%);
+  text-align: center;
+  flex-shrink: 0;
+  position: absolute; top: 0; left: 0; right: 0;
+  padding-bottom: 36px;
+}
+.s4-kicker {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.2em;
+  text-transform: uppercase; color: #D4537E; margin-bottom: 6px;
+  animation: fadeUp 0.5s 0.1s both;
+}
+.s4-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px; font-weight: 900; color: #2C2A28;
+  letter-spacing: -0.02em;
+  animation: fadeUp 0.5s 0.2s both;
+}
+.s4-list {
+  position: absolute; top: 178px; left: 20px; right: 20px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.s4-day {
+  background: rgba(255,255,255,0.06);
+  border: 0.5px solid rgba(255,255,255,0.1);
+  border-radius: 12px; padding: 12px 16px;
+  display: flex; align-items: center; gap: 12px;
+}
+.s4-day-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; width: 52px; flex-shrink: 0;
+  border-radius: 6px; padding: 4px 6px; text-align: center;
+}
+.s4-day-label.mon { background: rgba(212,83,126,0.25); color: #F4C0D1; }
+.s4-day-label.tue { background: rgba(30,120,70,0.25); color: #9FE1CB; }
+.s4-day-label.wed { background: rgba(186,117,23,0.25); color: #FAC775; }
+.s4-day-label.thu { background: rgba(24,95,165,0.25); color: #B5D4F4; }
+.s4-day-label.fri { background: rgba(83,74,183,0.25); color: #CECBF6; }
+.s4-day-dishes { font-size: 11px; color: rgba(255,255,255,0.8); line-height: 1.5; flex: 1; }
+.s4-day-price { font-size: 12px; font-weight: 500; color: #F4C0D1; white-space: nowrap; }
+.s4-day:nth-child(1) { animation: fadeUp 0.5s 0.3s both; }
+.s4-day:nth-child(2) { animation: fadeUp 0.5s 0.4s both; }
+.s4-day:nth-child(3) { animation: fadeUp 0.5s 0.5s both; }
+.s4-day:nth-child(4) { animation: fadeUp 0.5s 0.6s both; }
+.s4-day:nth-child(5) { animation: fadeUp 0.5s 0.7s both; }
+.s4-note {
+  position: absolute; bottom: 22px; left: 20px; right: 20px;
+  background: rgba(212,83,126,0.15);
+  border: 0.5px solid rgba(212,83,126,0.3);
+  border-radius: 10px; padding: 10px 14px;
+  font-size: 11px; color: #F4C0D1; text-align: center;
+  animation: fadeUp 0.5s 0.8s both;
+}
+
+/* ===================== SLIDE 5 — QUICK BITES ===================== */
+.s5 { background: #F2EBE0; }
+.s5-bg-shape {
+  position: absolute; bottom: -40px; right: -40px;
+  width: 220px; height: 220px;
+  background: rgba(212,83,126,0.12);
+  border-radius: 50%;
+}
+.s5-bg-shape2 {
+  position: absolute; top: -20px; left: -30px;
+  width: 160px; height: 160px;
+  background: rgba(212,83,126,0.07);
+  border-radius: 50%;
+}
+.s5-content { position: relative; z-index: 2; width: 100%; padding: 56px 24px 24px; }
+.s5-kicker {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.2em;
+  text-transform: uppercase; color: #D4537E;
+  margin-bottom: 6px;
+  animation: fadeUp 0.5s 0.1s both;
+}
+.s5-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px; font-weight: 900; color: #2C2A28;
+  letter-spacing: -0.02em; margin-bottom: 4px;
+  animation: fadeUp 0.5s 0.2s both;
+}
+.s5-sub {
+  font-size: 12px; color: #7A7168; font-weight: 300;
+  margin-bottom: 22px;
+  animation: fadeUp 0.5s 0.25s both;
+}
+.s5-items { display: flex; flex-direction: column; gap: 8px; }
+.s5-row {
+  background: white;
+  border: 0.5px solid rgba(180,140,110,0.2);
+  border-radius: 12px; padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.s5-row-left { display: flex; align-items: center; gap: 12px; }
+.s5-row-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #D4537E; flex-shrink: 0;
+}
+.s5-row-name { font-size: 13px; color: #2C2A28; font-weight: 400; }
+.s5-row-price { font-size: 13px; color: #72243E; font-weight: 600; }
+.s5-row:nth-child(1) { animation: fadeUp 0.5s 0.3s both; }
+.s5-row:nth-child(2) { animation: fadeUp 0.5s 0.38s both; }
+.s5-row:nth-child(3) { animation: fadeUp 0.5s 0.46s both; }
+.s5-row:nth-child(4) { animation: fadeUp 0.5s 0.54s both; }
+.s5-row:nth-child(5) { animation: fadeUp 0.5s 0.62s both; }
+.s5-row:nth-child(6) { animation: fadeUp 0.5s 0.7s both; }
+.s5-wings-badge {
+  margin-top: 14px;
+  background: #2C2A28; border-radius: 12px; padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  animation: fadeUp 0.5s 0.78s both;
+}
+.s5-wings-left { display: flex; align-items: center; gap: 10px; }
+.s5-wings-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.5); }
+.s5-wings-name { font-size: 13px; color: white; font-weight: 400; }
+.s5-wings-price { font-size: 13px; color: #F4C0D1; font-weight: 600; }
+
+/* ===================== SLIDE 6 — CTA ===================== */
+.s6 { background: #D4537E; }
+.s6-circles {
+  position: absolute; inset: 0;
+  overflow: hidden;
+}
+.s6-c1 {
+  position: absolute; top: -60px; right: -60px;
+  width: 280px; height: 280px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+}
+.s6-c2 {
+  position: absolute; bottom: -40px; left: -80px;
+  width: 320px; height: 320px;
+  border-radius: 50%;
+  background: rgba(44,42,40,0.12);
+}
+.s6-c3 {
+  position: absolute; top: 40%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 160px; height: 160px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.12);
+}
+.s6-content { position: relative; z-index: 2; text-align: center; padding: 0 32px; }
+.s6-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px; font-weight: 900; color: white;
+  letter-spacing: 0.02em; margin-bottom: 36px;
+  opacity: 0.7;
+  animation: fadeUp 0.5s 0.1s both;
+}
+.s6-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: 48px; font-weight: 900;
+  color: white; letter-spacing: -0.03em;
+  line-height: 1; margin-bottom: 8px;
+  animation: fadeUp 0.5s 0.2s both;
+}
+.s6-heading em { font-style: italic; }
+.s6-sub {
+  font-size: 14px; color: rgba(255,255,255,0.7); font-weight: 300;
+  margin-bottom: 40px;
+  animation: fadeUp 0.5s 0.3s both;
+}
+.s6-phone-btn {
+  background: white; color: #D4537E;
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 28px; border-radius: 2rem;
+  font-weight: 600; font-size: 15px;
+  text-decoration: none; margin-bottom: 16px;
+  animation: fadeUp 0.5s 0.4s both;
+  box-shadow: 0 8px 24px rgba(44,42,40,0.2);
+}
+.s6-details {
+  display: flex; flex-direction: column; gap: 6px;
+  animation: fadeUp 0.5s 0.55s both;
+}
+.s6-detail { font-size: 12px; color: rgba(255,255,255,0.65); }
+.s6-detail strong { color: white; font-weight: 500; }
+.s6-ig {
+  margin-top: 28px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: rgba(255,255,255,0.5);
+  animation: fadeUp 0.5s 0.7s both;
+}
+
+/* KEYFRAMES */
+@keyframes fadeUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: none; } }
+
+/* CONTROLS */
+.controls {
+  display: flex; align-items: center; gap: 16px;
+  width: 360px;
+}
+.ctrl-btn {
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.07);
+  color: white; font-size: 20px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.ctrl-btn:hover { background: rgba(255,255,255,0.15); }
+.ctrl-play {
+  flex: 1; height: 48px; border-radius: 2rem;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.07);
+  color: white; font-size: 13px; font-weight: 500;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  transition: background 0.2s;
+}
+.ctrl-play:hover { background: rgba(255,255,255,0.15); }
+.slide-counter {
+  color: rgba(255,255,255,0.4);
+  font-size: 12px; font-weight: 400;
+  letter-spacing: 0.08em;
+  width: 360px; text-align: center;
+}
+
+/* SLIDE DOTS */
+.slide-dots {
+  display: flex; gap: 6px;
+}
+.dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  transition: all 0.25s;
+  cursor: pointer;
+}
+.dot.active { background: white; width: 18px; border-radius: 3px; }
+
+/* TIKTOK BADGE */
+.tiktok-tip {
+  width: 360px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.tip-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.tip-text { font-size: 11px; color: rgba(255,255,255,0.5); line-height: 1.5; }
+.tip-text strong { color: rgba(255,255,255,0.75); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<!-- PHONE FRAME -->
+<div class="phone-frame" id="phone">
+
+  <!-- PROGRESS -->
+  <div class="progress-bar" id="progressBar">
+    <div class="prog-seg" style="--dur:5s"><div class="prog-fill"></div></div>
+    <div class="prog-seg" style="--dur:5s"><div class="prog-fill"></div></div>
+    <div class="prog-seg" style="--dur:5s"><div class="prog-fill"></div></div>
+    <div class="prog-seg" style="--dur:5s"><div class="prog-fill"></div></div>
+    <div class="prog-seg" style="--dur:5s"><div class="prog-fill"></div></div>
+    <div class="prog-seg" style="--dur:5s"><div class="prog-fill"></div></div>
+  </div>
+
+  <!-- SLIDE 1: HERO -->
+  <div class="slide s1 active" data-index="0">
+    <div class="s1-noise"></div>
+    <div class="s1-dots"></div>
+    <div class="s1-content">
+      <div class="s1-eyebrow">Nairobi CBD · Est. Nkrumah Lane</div>
+      <div class="s1-title">Pynk<em>Bite</em></div>
+      <div class="s1-sub">Good food made fresh,<br>just for you.</div>
+      <div class="s1-pill">📍 Moi Avenue &nbsp;<span>·</span>&nbsp; Open Mon–Sat</div>
+    </div>
+    <div class="s1-handle">@pynk.bite</div>
+  </div>
+
+  <!-- SLIDE 2: INFO -->
+  <div class="slide s2" data-index="1">
+    <div class="s2-accent"></div>
+    <div class="s2-content">
+      <div class="s2-label">The essentials</div>
+      <div class="s2-heading">Find Us &<br>Reach Us</div>
+      <div class="s2-cards">
+        <div class="s2-card">
+          <div class="s2-card-icon">📍</div>
+          <div><div class="s2-card-title">Moi Avenue, Nkrumah Lane</div><div class="s2-card-sub">Nairobi CBD, Kenya</div></div>
+        </div>
+        <div class="s2-card">
+          <div class="s2-card-icon">⏰</div>
+          <div><div class="s2-card-title">Monday – Saturday</div><div class="s2-card-sub">7:30 am – 6:00 pm</div></div>
+        </div>
+        <div class="s2-card">
+          <div class="s2-card-icon">📞</div>
+          <div><div class="s2-card-title">+254 748 969 004</div><div class="s2-card-sub">+254 118 807 104</div></div>
+        </div>
+        <div class="s2-card">
+          <div class="s2-card-icon">🛵</div>
+          <div><div class="s2-card-title">Delivery Available</div><div class="s2-card-sub">We also cater for all events</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: COMBOS -->
+  <div class="slide s3" data-index="2">
+    <div class="s3-top">
+      <div class="s3-kicker">Value Meals</div>
+      <div class="s3-title">Combo Menu</div>
+      <div class="s3-subtitle">Made with care · Served with love</div>
+    </div>
+    <div class="s3-grid">
+      <div class="s3-item">
+        <div class="s3-item-num">Combo 1 · Rice</div>
+        <div class="s3-item-dishes">Beef Stew<br>Veg of the Day</div>
+        <div class="s3-item-price">350 <span>KSh</span></div>
+      </div>
+      <div class="s3-item">
+        <div class="s3-item-num">Combo 2 · Rice</div>
+        <div class="s3-item-dishes">Chicken Stew<br>Veg of the Day</div>
+        <div class="s3-item-price">350 <span>KSh</span></div>
+      </div>
+      <div class="s3-item">
+        <div class="s3-item-num">Combo 11 · Signature</div>
+        <div class="s3-item-dishes">Veg Rice<br>Butter Chicken</div>
+        <div class="s3-item-price">400 <span>KSh</span></div>
+      </div>
+      <div class="s3-item">
+        <div class="s3-item-num">Combo 13 · Signature</div>
+        <div class="s3-item-dishes">Rosemary Chicken<br>with Chips</div>
+        <div class="s3-item-price">450 <span>KSh</span></div>
+      </div>
+    </div>
+    <div class="s3-more">15 combos from <strong>KSh 250</strong> — something for everyone</div>
+  </div>
+
+  <!-- SLIDE 4: BUFFET -->
+  <div class="slide s4" data-index="3">
+    <div class="s4-header">
+      <div class="s4-kicker">Every Day, Something New</div>
+      <div class="s4-title">Weekly Buffet</div>
+    </div>
+    <div class="s4-list">
+      <div class="s4-day">
+        <div class="s4-day-label mon">MON</div>
+        <div class="s4-day-dishes">Beef Stew · Lemon Garlic Chicken · Coconut Beans</div>
+        <div class="s4-day-price">from 250</div>
+      </div>
+      <div class="s4-day">
+        <div class="s4-day-label tue">TUE</div>
+        <div class="s4-day-dishes">Beef in Oyster Sauce · Schezwan Chicken</div>
+        <div class="s4-day-price">400</div>
+      </div>
+      <div class="s4-day">
+        <div class="s4-day-label wed">WED</div>
+        <div class="s4-day-dishes">Beef Curry · Chicken Curry</div>
+        <div class="s4-day-price">400</div>
+      </div>
+      <div class="s4-day">
+        <div class="s4-day-label thu">THU</div>
+        <div class="s4-day-dishes">Pilau · Swahili Coconut Chicken · Mbuzi Wet Fry</div>
+        <div class="s4-day-price">from 300</div>
+      </div>
+      <div class="s4-day">
+        <div class="s4-day-label fri">FRI</div>
+        <div class="s4-day-dishes">Matumbo · Beef Stew</div>
+        <div class="s4-day-price">from 300</div>
+      </div>
+    </div>
+    <div class="s4-note">✦ All served with Rice, Ugali, or 2 Chapatis ✦</div>
+  </div>
+
+  <!-- SLIDE 5: À LA CARTE -->
+  <div class="slide s5" data-index="4">
+    <div class="s5-bg-shape"></div>
+    <div class="s5-bg-shape2"></div>
+    <div class="s5-content">
+      <div class="s5-kicker">À La Carte</div>
+      <div class="s5-title">Quick Bites<br>& More</div>
+      <div class="s5-sub">Street food flavours, restaurant quality</div>
+      <div class="s5-items">
+        <div class="s5-row">
+          <div class="s5-row-left"><div class="s5-row-dot"></div><div class="s5-row-name">Chips</div></div>
+          <div class="s5-row-price">KSh 150</div>
+        </div>
+        <div class="s5-row">
+          <div class="s5-row-left"><div class="s5-row-dot"></div><div class="s5-row-name">Masala Chips</div></div>
+          <div class="s5-row-price">KSh 250</div>
+        </div>
+        <div class="s5-row">
+          <div class="s5-row-left"><div class="s5-row-dot"></div><div class="s5-row-name">Chicken Shawarma</div></div>
+          <div class="s5-row-price">KSh 350</div>
+        </div>
+        <div class="s5-row">
+          <div class="s5-row-left"><div class="s5-row-dot"></div><div class="s5-row-name">Classic Burger</div></div>
+          <div class="s5-row-price">KSh 450</div>
+        </div>
+        <div class="s5-row">
+          <div class="s5-row-left"><div class="s5-row-dot"></div><div class="s5-row-name">BBQ Bacon Burger</div></div>
+          <div class="s5-row-price">KSh 550</div>
+        </div>
+        <div class="s5-row">
+          <div class="s5-row-left"><div class="s5-row-dot"></div><div class="s5-row-name">Whole Fish + Ugali</div></div>
+          <div class="s5-row-price">KSh 650</div>
+        </div>
+      </div>
+      <div class="s5-wings-badge">
+        <div class="s5-wings-left">
+          <div>
+            <div class="s5-wings-label">Fan fave</div>
+            <div class="s5-wings-name">Sweet Chilli Wings</div>
+          </div>
+        </div>
+        <div class="s5-wings-price">KSh 400</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: CTA -->
+  <div class="slide s6" data-index="5">
+    <div class="s6-circles">
+      <div class="s6-c1"></div>
+      <div class="s6-c2"></div>
+      <div class="s6-c3"></div>
+    </div>
+    <div class="s6-content">
+      <div class="s6-logo">PYNK BITE</div>
+      <div class="s6-heading">Order<br><em>Today.</em></div>
+      <div class="s6-sub">Made fresh, just for you</div>
+      <a href="tel:+254748969004" class="s6-phone-btn">
+        📞 &nbsp;+254 748 969 004
+      </a>
+      <div class="s6-details">
+        <div class="s6-detail"><strong>Also:</strong> +254 118 807 104</div>
+        <div class="s6-detail"><strong>Location:</strong> Moi Avenue, Nkrumah Lane</div>
+        <div class="s6-detail"><strong>Hours:</strong> Mon–Sat · 7:30am–6pm</div>
+        <div class="s6-detail">Dine in · Takeaway · Delivery · Catering</div>
+      </div>
+      <div class="s6-ig">@pynk.bite on Instagram</div>
+    </div>
+  </div>
+
+</div><!-- end phone-frame -->
+
+<!-- CONTROLS -->
+<div class="controls">
+  <button class="ctrl-btn" id="prevBtn" onclick="prevSlide()">‹</button>
+  <button class="ctrl-play" id="playBtn" onclick="togglePlay()">▶ &nbsp;Auto-play</button>
+  <button class="ctrl-btn" id="nextBtn" onclick="nextSlide()">›</button>
+</div>
+
+<div class="slide-dots" id="slideDots">
+  <div class="dot active" onclick="goTo(0)"></div>
+  <div class="dot" onclick="goTo(1)"></div>
+  <div class="dot" onclick="goTo(2)"></div>
+  <div class="dot" onclick="goTo(3)"></div>
+  <div class="dot" onclick="goTo(4)"></div>
+  <div class="dot" onclick="goTo(5)"></div>
+</div>
+
+<div class="slide-counter" id="slideCounter">1 / 6</div>
+
+<div class="tiktok-tip">
+  <div class="tip-icon">💡</div>
+  <div class="tip-text">
+    <strong>TikTok tip:</strong> Screenshot each slide individually, or use screen recording while clicking through. Upload as a TikTok photo post (up to 35 images) for a swipeable slideshow. Add trending audio from TikTok's library for maximum reach.
+  </div>
+</div>
+
+<script>
+const TOTAL = 6;
+const DURATION = 5000;
+let current = 0;
+let playing = false;
+let timer = null;
+let progTimer = null;
+
+const slides = document.querySelectorAll('.slide');
+const segs = document.querySelectorAll('.prog-seg');
+const dots = document.querySelectorAll('.dot');
+const counter = document.getElementById('slideCounter');
+const playBtn = document.getElementById('playBtn');
+
+function showSlide(idx, dir = 1) {
+  const prev = current;
+  current = (idx + TOTAL) % TOTAL;
+
+  slides[prev].classList.remove('active');
+  slides[prev].classList.add('exiting');
+  setTimeout(() => slides[prev].classList.remove('exiting'), 500);
+
+  slides[current].classList.add('active', 'entering');
+  setTimeout(() => slides[current].classList.remove('entering'), 600);
+
+  updateProgress(prev, current);
+  dots.forEach((d, i) => d.classList.toggle('active', i === current));
+  counter.textContent = (current + 1) + ' / ' + TOTAL;
+}
+
+function updateProgress(prev, curr) {
+  segs[prev].classList.remove('active');
+  if (curr > prev || (prev === TOTAL-1 && curr === 0)) {
+    segs[prev].classList.add('done');
+  }
+  for (let i = 0; i < curr; i++) segs[i].classList.add('done');
+  segs[curr].classList.remove('done');
+  segs[curr].classList.add('active');
+  const fill = segs[curr].querySelector('.prog-fill');
+  fill.style.animation = 'none';
+  void fill.offsetWidth;
+  fill.style.animation = '';
+  if (curr < prev) {
+    for (let i = curr + 1; i < TOTAL; i++) {
+      segs[i].classList.remove('done', 'active');
+      const f = segs[i].querySelector('.prog-fill');
+      f.style.animation = 'none';
+    }
+  }
+}
+
+function nextSlide() {
+  const next = (current + 1) % TOTAL;
+  showSlide(next);
+  if (playing) resetTimer();
+}
+
+function prevSlide() {
+  const prev = (current - 1 + TOTAL) % TOTAL;
+  showSlide(prev, -1);
+  if (playing) resetTimer();
+}
+
+function goTo(idx) {
+  showSlide(idx);
+  if (playing) resetTimer();
+}
+
+function resetTimer() {
+  clearTimeout(timer);
+  timer = setTimeout(() => { if (playing) nextSlide(); }, DURATION);
+}
+
+function togglePlay() {
+  playing = !playing;
+  playBtn.textContent = playing ? '⏸  Pause' : '▶  Auto-play';
+  if (playing) {
+    segs[current].classList.add('active');
+    resetTimer();
+  } else {
+    clearTimeout(timer);
+    segs[current].classList.remove('active');
+  }
+}
+
+showSlide(0);
+</script>
+</body>
+</html>
